@@ -447,7 +447,15 @@ const postBill = async ({ businessId, userId, item, options }) => {
     centre: item.office.name.slice(0, 80),
     notes: [`From CRM ${item.ref.type.toLowerCase()} ${item.ref.id}`, item.agreement.code && `agreement ${item.agreement.code}`, d.notes].filter(Boolean).join("; ").slice(0, 500),
   };
-  const expense = await expenses.createExpense({ businessId, userId, payload });
+  let expense = await expenses.createExpense({ businessId, userId, payload });
+  // An office cost the CRM already shows as paid (electricity, fit-out, stamp duty): the bill goes in paid.
+  const alreadyPaid = item.kind === "OFFICE_COST" ? round2(Number(d.amountPaid) || 0) : 0;
+  if (alreadyPaid > 0) {
+    const payable = round2(Number(expense.totalAmount || 0) - Number(expense.tdsAmount || 0));
+    const paid = round2(Math.min(payable, alreadyPaid));
+    const status = paid + 0.004 >= payable ? "PAID" : "PARTIAL";
+    expense = await expenses.updateExpense({ businessId, expenseId: expense._id, userId, payload: { paidAmount: paid, paymentStatus: status } }) || expense;
+  }
   const extra = [];
   // Fit-out into the asset register when the accountant says it is a capital cost.
   if (item.kind === "OFFICE_COST" && d.costType === "FIT_OUT" && options.treatment === "ASSET") {

@@ -184,3 +184,18 @@ test("a change in the CRM after posting is flagged, a skip needs a reason, a CRM
   await enterprise.receiveItems({ credential, items: [{ ...elec(9000, true), ref: { type: "LEDGER", id: "e2" } }] });
   assert.equal((await EnterpriseItem.findById(second._id)).status, "SKIPPED");
 });
+
+test("an office cost the CRM shows as paid goes in as a paid (or part-paid) bill", async () => {
+  const { business, user, credential } = await setup();
+  const cost = (id, amount, amountPaid) => ({ ref: { type: "LEDGER", id }, kind: "OFFICE_COST", office, party: { name: "MPPKVVCL" }, cost: { type: "ELECTRICITY", amount, amountPaid, paymentDate: "2026-12-02", billingMonth: "2026-11", date: "2026-12-01" } });
+  await enterprise.receiveItems({ credential, items: [cost("p1", 8400, 8400), cost("p2", 8400, 4000), cost("p3", 8400, 0)] });
+  const status = async (id) => {
+    const item = await EnterpriseItem.findOne({ businessId: business._id, "ref.id": id });
+    const posted = await enterprise.postItem({ businessId: business._id, userId: user._id, id: item._id });
+    const expense = await Expense.findById(posted.posted.id).lean();
+    return [expense.paymentStatus, expense.paidAmount];
+  };
+  assert.deepEqual(await status("p1"), ["PAID", 8400]);
+  assert.deepEqual(await status("p2"), ["PARTIAL", 4000]);
+  assert.deepEqual(await status("p3"), ["UNPAID", 0]);
+});
