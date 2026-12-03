@@ -20,6 +20,9 @@ const router = express.Router();
 router.post("/orders", integrationAuthMiddleware, ingestOrder);
 router.post("/customers/upsert", integrationAuthMiddleware, upsertCustomer);
 router.post("/handoffs/invoice", integrationAuthMiddleware, requestInvoiceHandoff);
+// The CRM's enterprise module (managed offices): charges, deposits, costs and payments for the books.
+router.post("/enterprise/items", integrationAuthMiddleware, require("../controllers/enterprise.controller").receive);
+router.post("/enterprise/status", integrationAuthMiddleware, require("../controllers/enterprise.controller").status);
 router.post("/payroll/runs", integrationAuthMiddleware, require("../controllers/payroll.controller").receiveRun);
 router.get("/payroll/runs/:runId", integrationAuthMiddleware, require("../controllers/payroll.controller").runStatusForCrm);
 router.get("/handoffs/invoice/:token", authMiddleware, tenantMiddleware, permit("owner", "admin", "staff", "accountant"), consumeInvoiceHandoff);

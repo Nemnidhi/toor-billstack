@@ -1082,14 +1082,8 @@ const AccountingReportsPage = () => {
         </div>
       )}
 
-      {/* Statutory Compliance Footer with Branding */}
-      <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-slate-200/80 pt-6 text-center text-xs text-slate-400 sm:flex-row sm:text-left dark:border-slate-800">
-        <p>
-          Strict double-entry general ledger books complying with Indian Accounting Standards (Ind AS).
-        </p>
-        <p className="font-medium text-slate-500 dark:text-slate-400">
-          Enterprise Architecture &amp; Financial Engine <span className="font-semibold text-blue-600 dark:text-blue-400">Powered by NEMNIDHI</span>
-        </p>
+      <div className="mt-8 border-t border-slate-200/80 pt-6 text-center text-xs text-slate-400 sm:text-left dark:border-slate-800">
+        <p>Double-entry books: every entry posts equal debits and credits. Figures are as recorded; your accountant reviews them before filing.</p>
       </div>
     </div>
   );

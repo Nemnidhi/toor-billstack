@@ -52,6 +52,7 @@ const navItems = [
   { label: "Documents & Approvals", to: "/dashboard/approvals", icon: FileText, matches: ["/dashboard/approvals"], group: "operations" },
   { label: "Expenses", to: "/dashboard/expenses", icon: ReceiptIndianRupee, matches: ["/dashboard/expenses"], group: "finance" },
   { label: "Reports / GST", to: "/dashboard/reports", icon: BarChart3, matches: ["/dashboard/reports"], group: "finance" },
+  { label: "Enterprise offices", to: "/dashboard/enterprise", icon: Building2, matches: ["/dashboard/enterprise"], roles: ["owner", "admin", "accountant", "auditor"], group: "finance", selfHostedOnly: true },
   { label: "Accounting", to: "/dashboard/accounting", icon: Landmark, matches: ["/dashboard/accounting", "/dashboard/accounting/*"], roles: ["owner", "admin", "accountant", "auditor"], group: "finance" },
   { label: "Communications", to: "/dashboard/communications", icon: BellRing, matches: ["/dashboard/communications"], group: "communications" },
   { label: "Team", to: "/dashboard/team", icon: Users, matches: ["/dashboard/team"], roles: ["owner", "admin"], group: "people" },
@@ -82,6 +83,7 @@ const Sidebar = () => {
   const [tooltip, setTooltip] = useState(null);
   const [moduleData, setModuleData] = useState(null);
   const [moduleStatus, setModuleStatus] = useState("loading");
+  const [logoFailed, setLogoFailed] = useState(false);
   useEffect(() => {
     closeSidebar();
     setTooltip(null);
@@ -134,6 +136,7 @@ const Sidebar = () => {
   const visibleItems = navItems.filter((item) => {
     if (!canShowItem(item, user)) return false;
     if (item.saasOnly && isSelfHostedWorkspace(moduleData, business)) return false;
+    if (item.selfHostedOnly && !isSelfHostedWorkspace(moduleData, business)) return false;
     const moduleKey = item.moduleKey || ROUTE_MODULES[item.to];
     if (moduleStatus !== "success" && moduleKey) return false;
     return isActiveModule(moduleData, moduleKey) && shouldShowWorkspaceNavigation(moduleKey, moduleData, business);
@@ -151,6 +154,14 @@ const Sidebar = () => {
   };
 
   const isLicensedWorkspace = business?.deploymentMode === "SELF_HOSTED";
+  // A self-hosted (client) workspace shows the client's own logo and name; the company logo uploaded
+  // in Settings wins, else the client logo shipped in /brand. "Powered by" is a small credit only,
+  // and VITE_POWERED_BY_TEXT=none hides it.
+  const apiOrigin = String(import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api").replace(/\/api$/, "");
+  const brandName = isLicensedWorkspace ? (business?.name || import.meta.env.VITE_CLIENT_DISPLAY_NAME || "THE OFFICE ON RENT") : "BillStack";
+  const brandLogo = business?.logoUrl ? `${apiOrigin}${business.logoUrl}` : isLicensedWorkspace ? "/brand/toor-logo-web.png" : "";
+  const poweredByRaw = String(import.meta.env.VITE_POWERED_BY_TEXT || "NEMNIDHI").replace(/^(?:Powered by )?Nemnidhi(?: Digital Solutions)?$/i, "NEMNIDHI");
+  const poweredBy = /^none$/i.test(poweredByRaw.trim()) ? "" : poweredByRaw;
 
   const showTooltip = (event, label) => {
     if (!sidebarCollapsed || !window.matchMedia("(min-width: 1024px)").matches) return;
@@ -168,11 +179,23 @@ const Sidebar = () => {
       >
         <div className="sidebar-header">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="sidebar-logo" aria-hidden="true">B</div>
-            <div className="sidebar-expanded-only min-w-0 flex-1">
-              <p className="text-[15px] font-bold leading-tight tracking-tight">BillStack</p>
-              <p className="truncate text-xs" style={{ color: "var(--text-muted)" }}>{business?.name || "Workspace"}</p>
-            </div>
+            {brandLogo && !logoFailed ? (
+              <>
+                <div className="sidebar-logo sidebar-logo-image" aria-hidden="true"><img src={brandLogo} alt="" onError={() => setLogoFailed(true)} /></div>
+                <div className="sidebar-expanded-only min-w-0 flex-1">
+                  <img src={brandLogo} alt={brandName} className="sidebar-brand-wide" onError={() => setLogoFailed(true)} />
+                  <p className="truncate text-xs" style={{ color: "var(--text-muted)" }}>{isLicensedWorkspace ? "Billing & Accounts" : business?.name || "Workspace"}</p>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="sidebar-logo" aria-hidden="true">{brandName.charAt(0).toUpperCase()}</div>
+                <div className="sidebar-expanded-only min-w-0 flex-1">
+                  <p className="truncate text-[15px] font-bold leading-tight tracking-tight">{brandName}</p>
+                  <p className="truncate text-xs" style={{ color: "var(--text-muted)" }}>{isLicensedWorkspace ? "Billing & Accounts" : business?.name || "Workspace"}</p>
+                </div>
+              </>
+            )}
           </div>
           <button type="button" onClick={toggleSidebarCollapsed}
             className="sidebar-toggle hidden rounded-lg p-2 hover:bg-slate-500/10 lg:flex"
@@ -214,8 +237,8 @@ const Sidebar = () => {
         <div className="sidebar-footer sidebar-expanded-only">
           <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold">{business?.billingEntityCode === "GOLDHAWK" ? "Goldhawk Billing" : "TOOR Billing"}</p>
-            <p className="truncate text-[11px]" style={{ color: "var(--text-muted)" }}>Powered by NEMNIDHI</p>
+            <p className="truncate text-xs font-semibold">{isLicensedWorkspace ? brandName : business?.name || "BillStack"}</p>
+            {poweredBy ? <p className="truncate text-[11px]" style={{ color: "var(--text-muted)" }}>Powered by {poweredBy}</p> : null}
           </div>
         </div>
       </aside>

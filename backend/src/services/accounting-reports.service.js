@@ -1119,12 +1119,11 @@ const buildAccountantExportXlsxBuffer = (pack) => {
   const XLSX = require("xlsx");
   const wb = XLSX.utils.book_new();
 
-  // 1. Executive Summary & Compliance Cover Sheet (Branded with NEMNIDHI)
+  // 1. Cover sheet: the company, the period and what each sheet holds (no software branding)
   try {
     const coverRows = [
       ["FINANCIAL & AUDIT COMPLIANCE PACK"],
-      ["Platform", "BillStack Financial & Enterprise Accounting"],
-      ["Technology Partner", "Powered by NEMNIDHI"],
+      ["Company", (pack.metadata?.entities || []).map((e) => e.name).filter(Boolean).join(", ") || pack.metadata?.businessName || "THE OFFICE ON RENT"],
       ["Financial Period", pack.metadata?.period?.periodLabel || "FY 2026-27"],
       ["Reporting Scope", pack.metadata?.isConsolidated ? "Consolidated Group (All Entities)" : "Single Legal Entity"],
       ["Entities Included", (pack.metadata?.entities || []).map((e) => `${e.name} (${e.code})`).join("; ") || "THE OFFICE ON RENT, Goldhawk Infrabulls"],
@@ -1143,9 +1142,9 @@ const buildAccountantExportXlsxBuffer = (pack) => {
       ["Customer Receivables", "Debtor Outstanding Aging & Collection Status"],
       ["GST Summary", "Output Tax vs Input ITC & Net Payable Reconciliation"],
       [],
-      ["STATUTORY INTEGRITY CERTIFICATE"],
-      ["Standard Followed", "Indian Accounting Standards (Ind AS) & Double-Entry General Ledger Rules"],
-      ["System Verification", "Zero Discrepancy Verified • Powered by NEMNIDHI"],
+      ["NOTES"],
+      ["Books", "Double-entry general ledger: every entry posts equal debits and credits (see Trial Balance)"],
+      ["Review", "Prepared from the billing system for the accountant's review; figures are as recorded on the generated date"],
     ];
     const coverSheet = XLSX.utils.aoa_to_sheet(coverRows);
     XLSX.utils.book_append_sheet(wb, coverSheet, "Executive Summary");

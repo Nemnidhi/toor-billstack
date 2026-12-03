@@ -124,6 +124,9 @@ const InvoicesPage = () => {
         if (billingCtx.prefill?.notes) {
           initialForm.notes = billingCtx.prefill.notes;
         }
+        // From the Enterprise inbox: the office as the centre, the CRM's due date.
+        if (billingCtx.prefill?.centre) initialForm.centre = billingCtx.prefill.centre;
+        if (billingCtx.prefill?.dueDate) initialForm.dueDate = billingCtx.prefill.dueDate;
         if (billingCtx.prefill?.reference) {
           initialForm.termsAndConditions = initialForm.termsAndConditions
             ? `${initialForm.termsAndConditions}\nReference: ${billingCtx.prefill.reference}`
@@ -135,7 +138,7 @@ const InvoicesPage = () => {
             productName: item.productName || "",
             quantity: item.quantity || 1,
             ...handoffRate(item),
-            taxRate: business?.billingEntityCode === "GOLDHAWK" ? 0 : 18,
+            taxRate: business?.billingEntityCode === "GOLDHAWK" ? 0 : (Number.isFinite(Number(item.taxRate)) && item.taxRate !== null && item.taxRate !== "" ? Number(item.taxRate) : 18),
             hsnSac: String(item.hsnSac || ""),
             gstClassification: business?.billingEntityCode === "GOLDHAWK" ? "EXEMPT" : "TAXABLE",
             discountType: "percent",

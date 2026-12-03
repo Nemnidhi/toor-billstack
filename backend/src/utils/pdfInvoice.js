@@ -386,4 +386,4 @@ const generateInvoicePdfBuffer = ({ invoice, business }) => new Promise((resolve
   pdfDoc.getBase64(() => {});
 });
 
-module.exports = { buildInvoicePdfDefinition, generateInvoicePdfBuffer, loadUploadedImage, resolveItemHsnSac };
+module.exports = { buildInvoicePdfDefinition, generateInvoicePdfBuffer, loadUploadedImage, resolveItemHsnSac, amountInWords };

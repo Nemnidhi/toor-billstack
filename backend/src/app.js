@@ -146,6 +146,7 @@ app.use("/api/documents", require("./routes/document.routes"));
 app.use("/api/team", teamRoutes);
 app.use("/api/invoices", invoiceRoutes);
 app.use("/api/integrations", integrationRoutes);
+app.use("/api/enterprise", require("./routes/enterprise.routes"));
 app.use("/api/features", featureRoutes);
 app.use("/api/modules", moduleRoutes);
 app.use("/api/workflows", workflowRoutes);

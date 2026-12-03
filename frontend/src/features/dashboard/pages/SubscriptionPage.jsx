@@ -258,10 +258,10 @@ const SubscriptionPage = () => {
     return (
       <div className="space-y-6">
         <section className="theme-hero rounded-[2rem] p-6 sm:p-8">
-          <p className="theme-hero-kicker text-sm uppercase tracking-[0.3em]">Workspace Provisioning</p>
-          <h2 className="theme-hero-title mt-3 text-3xl font-semibold">Enterprise Deployment • Powered by NEMNIDHI</h2>
+          <p className="theme-hero-kicker text-sm uppercase tracking-[0.3em]">Licence</p>
+          <h2 className="theme-hero-title mt-3 text-3xl font-semibold">{business?.name || "Your workspace"}</h2>
           <p className="theme-hero-copy mt-3 max-w-3xl text-sm leading-relaxed">
-            This workspace is dedicatedly provisioned and managed by NEMNIDHI. All multi-entity accounting engines, real-estate workflows, and enterprise modules are fully licensed and active.
+            This workspace runs on your own server with no subscription to pay here. Every module in your licence is active; to switch a module on or off, ask your administrator.
           </p>
         </section>
       </div>
