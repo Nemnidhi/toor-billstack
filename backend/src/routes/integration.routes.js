@@ -25,6 +25,8 @@ router.post("/enterprise/items", integrationAuthMiddleware, require("../controll
 router.post("/enterprise/status", integrationAuthMiddleware, require("../controllers/enterprise.controller").status);
 router.post("/payroll/runs", integrationAuthMiddleware, require("../controllers/payroll.controller").receiveRun);
 router.get("/payroll/runs/:runId", integrationAuthMiddleware, require("../controllers/payroll.controller").runStatusForCrm);
+// What the books say for a period, for the CRM Finance page. Read only.
+router.get("/books/summary", integrationAuthMiddleware, require("../controllers/books-summary.controller").summaryForCrm);
 router.get("/handoffs/invoice/:token", authMiddleware, tenantMiddleware, permit("owner", "admin", "staff", "accountant"), consumeInvoiceHandoff);
 
 router.use(authMiddleware, tenantMiddleware, permit("owner", "admin"));
